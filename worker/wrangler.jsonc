@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bagatarhan-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-29",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "api.bagatarhan.com.tr",
+      "custom_domain": true
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "site-db",
+      "database_id": "f7107a6a-8519-4c4c-8aba-826dee0aaaa2"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SITE_KV",
+      "id": "a3f985d67a104a4a8a10aadafa73f737"
+    }
+  ]
+}

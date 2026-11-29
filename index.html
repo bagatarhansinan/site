@@ -48,7 +48,7 @@
   .card:hover .dl, .card:focus-visible .dl { opacity:1; }
 
   /* optik cam: bulanıklık + kırılma (Chromium'da SVG ile), iç ışık kenarı, fareyi izleyen parlama */
-  .card, .links a, .avatar {
+  .card, .links a, .avatar, .ai-box {
     position:relative; overflow:hidden;
     background:linear-gradient(135deg,rgba(120,255,170,.10),rgba(6,30,16,.38));
     border:1px solid rgba(140,255,180,.24);
@@ -58,13 +58,35 @@
     backdrop-filter:url(#lens) blur(8px) saturate(170%);
     transition:transform .2s ease, border-color .2s ease;
   }
-  .card::after, .links a::after, .avatar::after {
+  .card::after, .links a::after, .avatar::after, .ai-box::after {
     content:""; position:absolute; inset:0; pointer-events:none;
     background:radial-gradient(circle at var(--mx,25%) var(--my,0%),rgba(210,255,225,.22),transparent 45%),
                linear-gradient(115deg,transparent 40%,rgba(210,255,225,.07) 50%,transparent 60%);
   }
   .card:hover, .links a:hover { transform:translateY(-2px); border-color:rgba(140,255,180,.5); }
   @media (prefers-reduced-motion: reduce) { .card:hover, .links a:hover { transform:none; } }
+
+  /* sinan_ai kutusu */
+  .ai-box { border-radius:6px; padding:14px; }
+  .ai-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid rgba(61,255,138,.18); font-size:12px; color:var(--muted); }
+  .ai-quota { padding:2px 8px; border-radius:999px; border:1px solid rgba(61,255,138,.35); color:var(--accent); font-size:12px; }
+  .ai-quota.empty { border-color:rgba(255,100,100,.45); color:#ff8a8a; }
+  .ai-log { max-height:220px; overflow-y:auto; padding:10px 2px; display:flex; flex-direction:column; gap:8px; font-size:14px; }
+  .ai-msg { line-height:1.5; word-break:break-word; }
+  .ai-user { color:#e8fff0; }
+  .ai-bot { color:#9ef5be; }
+  .ai-err { color:#ff9696; }
+  .ai-prefix { color:var(--accent); font-weight:700; }
+  .ai-badge { display:inline-block; margin-left:8px; padding:1px 7px; border-radius:4px; background:rgba(61,255,138,.16); border:1px solid rgba(61,255,138,.4); color:var(--accent); font-size:12px; }
+  .ai-chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+  .ai-chip { font:inherit; font-size:12px; padding:4px 10px; border-radius:5px; border:1px solid rgba(61,255,138,.26); background:rgba(4,18,10,.65); color:var(--muted); cursor:pointer; }
+  .ai-chip:hover { border-color:var(--accent); color:var(--accent); }
+  .ai-form { display:flex; gap:8px; }
+  .ai-form input { flex:1; min-width:0; font:inherit; font-size:14px; padding:8px 12px; border-radius:6px; border:1px solid rgba(61,255,138,.3); background:rgba(2,10,5,.78); color:var(--text); outline:none; }
+  .ai-form input:focus { border-color:var(--accent); }
+  .ai-form button { font:inherit; font-size:14px; padding:8px 16px; border-radius:6px; border:1px solid var(--accent); background:rgba(61,255,138,.16); color:var(--accent); cursor:pointer; }
+  .ai-form button:hover:not(:disabled) { background:rgba(61,255,138,.28); }
+  .ai-form button:disabled, .ai-form input:disabled { opacity:.5; cursor:not-allowed; }
 </style>
 </head>
 <body>
@@ -96,6 +118,26 @@
       <div><b>Maskot Stüdyo</b><span>Türkçe kısa videolar için yerel yapay zekâ stüdyosu</span></div>
     </a>
   </div>
+
+  <h2>sinan_ai</h2>
+  <section class="ai-box" aria-label="Sinan yapay zeka asistanı">
+    <div class="ai-head">
+      <span>soru sor veya Sinan'a ileti bırak</span>
+      <span id="ai-quota" class="ai-quota">10/10 hak</span>
+    </div>
+    <div id="ai-log" class="ai-log">
+      <div class="ai-msg ai-bot"><span class="ai-prefix">ai&gt; </span><span>Selam! Sinan, Bazar veya Maskot Stüdyo hakkında sorabilir ya da Sinan'a ileti bırakabilirsin.</span></div>
+    </div>
+    <div class="ai-chips">
+      <button type="button" class="ai-chip" data-q="Bazar oyunu nedir?">Bazar nedir?</button>
+      <button type="button" class="ai-chip" data-q="Maskot Stüdyo nedir?">Maskot Stüdyo</button>
+      <button type="button" class="ai-chip" data-fill="1" data-q="Sinan'a şunu ilet: ">Sinan'a ileti bırak</button>
+    </div>
+    <form id="ai-form" class="ai-form">
+      <input id="ai-input" type="text" maxlength="600" autocomplete="off" placeholder="Soru sor veya Sinan'a ileti bırak...">
+      <button id="ai-send" type="submit">Gönder</button>
+    </form>
+  </section>
 </main>
 <script type="module" src="/src/main.js"></script>
 </body>

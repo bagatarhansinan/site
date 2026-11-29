@@ -1,5 +1,6 @@
 import { startEyes } from "./eyes.js";
 import { startGrain, startNight } from "./night.js";
+import { initAiChat } from "./ai-chat.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const bg = document.getElementById("bg");
@@ -8,9 +9,10 @@ const pick = new URLSearchParams(location.search).get("bg") || (Math.random() < 
 if (pick === "eyes") { bg.style.imageRendering = "auto"; startEyes(bg, { reduced }); }
 else startNight(bg, { reduced });
 startGrain(document.getElementById("grain"), { reduced });
+initAiChat();
 
 // cam yüzeylerde parlama fareyi izler
-for (const el of document.querySelectorAll(".card, .links a, .avatar")) {
+for (const el of document.querySelectorAll(".card, .links a, .avatar, .ai-box")) {
   el.addEventListener("pointermove", (e) => {
     const r = el.getBoundingClientRect();
     el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
