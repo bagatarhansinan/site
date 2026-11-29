@@ -192,7 +192,7 @@ export function initAiChat() {
         appendLine("bot", data.reply || "...", badge);
         history.push({ role: "user", content: clean });
         history.push({ role: "assistant", content: data.reply || "" });
-        if (ttsEnabled) speakTurkish(data.reply);
+        if (fromVoice && ttsEnabled) speakTurkish(data.reply);
       }
     } catch {
       thinking.remove();
