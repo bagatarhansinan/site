@@ -1,8 +1,12 @@
 const DEFAULT_MODEL = "@cf/qwen/qwen3.8-27b";
 const STT_MODEL = "@cf/openai/whisper-large-v3-turbo";
+const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+const DEFAULT_TTS_VOICE = "Puck";
 const DEFAULT_DAILY_LIMIT = 10;
+const MAX_TTS_PER_DAY = 15;
 const MAX_MESSAGES_PER_DAY = 5;
 const MAX_INPUT_CHARS = 600;
+const MAX_TTS_CHARS = 420;
 const MAX_AUDIO_B64_CHARS = 2_000_000;
 
 const DEFAULT_SYSTEM_PROMPT = `Sen Sinan Bagatarhan'ın kişisel web sitesindeki (bagatarhan.com.tr) yapay zeka asistanısın.
@@ -102,17 +106,51 @@ async function hashIP(request, day) {
 }
 
 async function getConfig(env) {
-  const [model, prompt, limitStr] = await Promise.all([
+  const [model, prompt, limitStr, ttsVoice] = await Promise.all([
     env.SITE_KV.get("model"),
     env.SITE_KV.get("system_prompt"),
     env.SITE_KV.get("daily_limit"),
+    env.SITE_KV.get("tts_voice"),
   ]);
   const parsedLimit = Number.parseInt(limitStr || "", 10);
   return {
     model: model || DEFAULT_MODEL,
     systemPrompt: prompt || DEFAULT_SYSTEM_PROMPT,
     dailyLimit: Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : DEFAULT_DAILY_LIMIT,
+    ttsVoice: ttsVoice || DEFAULT_TTS_VOICE,
   };
+}
+
+function pcmToWav(pcmBytes, sampleRate = 24000, channels = 1, bitsPerSample = 16) {
+  const byteRate = sampleRate * channels * (bitsPerSample / 8);
+  const blockAlign = channels * (bitsPerSample / 8);
+  const wav = new Uint8Array(44 + pcmBytes.length);
+  const view = new DataView(wav.buffer);
+  const writeStr = (off, s) => {
+    for (let i = 0; i < s.length; i++) wav[off + i] = s.charCodeAt(i);
+  };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + pcmBytes.length, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, channels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, byteRate, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitsPerSample, true);
+  writeStr(36, "data");
+  view.setUint32(40, pcmBytes.length, true);
+  wav.set(pcmBytes, 44);
+  return wav;
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 
 async function getUsage(env, ipHash, day) {
@@ -274,7 +312,94 @@ export default {
     try {
       if (url.pathname === "/api/health" && request.method === "GET") {
         const cfg = await getConfig(env);
-        return jsonResponse(request, { ok: true, model: cfg.model, stt: STT_MODEL, limit: cfg.dailyLimit });
+        return jsonResponse(request, {
+          ok: true,
+          model: cfg.model,
+          stt: STT_MODEL,
+          tts: env.GEMINI_API_KEY ? `${TTS_MODEL}:${cfg.ttsVoice}` : "unconfigured",
+          limit: cfg.dailyLimit,
+        });
+      }
+
+      if (url.pathname === "/api/tts" && request.method === "POST") {
+        if (!env.GEMINI_API_KEY) {
+          return jsonResponse(request, { error: "GEMINI_API_KEY tanımlı değil." }, 503);
+        }
+        let body;
+        try {
+          body = await request.json();
+        } catch {
+          return jsonResponse(request, { error: "Geçersiz JSON." }, 400);
+        }
+        const text = String(body?.text || "").trim().slice(0, MAX_TTS_CHARS);
+        if (!text) {
+          return jsonResponse(request, { error: "Metin boş." }, 400);
+        }
+
+        const [cfg, ipHash] = await Promise.all([getConfig(env), hashIP(request, day)]);
+        const ttsQuota = await consumeQuota(env, `tts:${ipHash}`, day, MAX_TTS_PER_DAY);
+        if (!ttsQuota.allowed) {
+          return jsonResponse(request, { error: "Günlük sesli okuma limiti doldu." }, 429);
+        }
+
+        const gRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": env.GEMINI_API_KEY,
+            },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    {
+                      text: `Doğal, samimi, akıcı Türkçe bir erkek sesiyle oku: ${text}`,
+                    },
+                  ],
+                },
+              ],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: {
+                  voiceConfig: {
+                    prebuiltVoiceConfig: {
+                      voiceName: cfg.ttsVoice,
+                    },
+                  },
+                },
+              },
+            }),
+          }
+        );
+
+        if (!gRes.ok) {
+          const errTxt = (await gRes.text()).slice(0, 300);
+          console.error(JSON.stringify({ event: "gemini_tts_error", status: gRes.status, err: errTxt }));
+          return jsonResponse(request, { error: "Ses üretilemedi." }, 502);
+        }
+
+        const gJson = await gRes.json();
+        const inline = gJson?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+        if (!inline?.data) {
+          return jsonResponse(request, { error: "Ses verisi dönmedi." }, 502);
+        }
+
+        const rawBytes = base64ToBytes(inline.data);
+        const mime = String(inline.mimeType || "");
+        const isWavOrMp3 = mime.includes("wav") || mime.includes("mpeg") || mime.includes("mp3") || mime.includes("ogg");
+        const outBytes = isWavOrMp3 ? rawBytes : pcmToWav(rawBytes, 24000, 1, 16);
+        const outMime = isWavOrMp3 ? mime : "audio/wav";
+
+        return new Response(outBytes, {
+          status: 200,
+          headers: {
+            "Content-Type": outMime,
+            "Cache-Control": "no-store",
+            ...corsHeaders(request),
+          },
+        });
       }
 
       if (url.pathname === "/api/quota" && request.method === "GET") {

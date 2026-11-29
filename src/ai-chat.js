@@ -59,7 +59,24 @@ export function initAiChat() {
     scheduleIdle();
   }
 
-  function speakTurkish(text) {
+  let currentAudio = null;
+  let currentAudioUrl = null;
+
+  function stopAudio() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if (currentAudioUrl) {
+      URL.revokeObjectURL(currentAudioUrl);
+      currentAudioUrl = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function speakFallback(text) {
     if (!ttsEnabled || !("speechSynthesis" in window) || !text) return;
     try {
       window.speechSynthesis.cancel();
@@ -71,6 +88,30 @@ export function initAiChat() {
       window.speechSynthesis.speak(u);
     } catch {
       // tarayıcı ses sentezini desteklemiyorsa sessiz geç
+    }
+  }
+
+  async function speakTurkish(text) {
+    if (!ttsEnabled || !text) return;
+    stopAudio();
+    try {
+      const res = await fetch(`${API_BASE}/api/tts`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text.slice(0, 420) }),
+      });
+      if (!res.ok) {
+        speakFallback(text);
+        return;
+      }
+      const blob = await res.blob();
+      if (!ttsEnabled) return;
+      currentAudioUrl = URL.createObjectURL(blob);
+      currentAudio = new Audio(currentAudioUrl);
+      currentAudio.onended = () => stopAudio();
+      await currentAudio.play();
+    } catch {
+      speakFallback(text);
     }
   }
 
@@ -151,7 +192,7 @@ export function initAiChat() {
         appendLine("bot", data.reply || "...", badge);
         history.push({ role: "user", content: clean });
         history.push({ role: "assistant", content: data.reply || "" });
-        if (fromVoice) speakTurkish(data.reply);
+        if (ttsEnabled) speakTurkish(data.reply);
       }
     } catch {
       thinking.remove();
@@ -248,7 +289,7 @@ export function initAiChat() {
       return;
     }
     try {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      stopAudio();
       recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
         ? "audio/webm;codecs=opus"
@@ -297,7 +338,7 @@ export function initAiChat() {
       ttsEnabled = !ttsEnabled;
       ttsBtn.classList.toggle("on", ttsEnabled);
       ttsBtn.textContent = ttsEnabled ? "ses: açık" : "ses: kapalı";
-      if (!ttsEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (!ttsEnabled) stopAudio();
     });
   }
 
