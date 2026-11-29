@@ -8,15 +8,14 @@ export function initAiChat() {
   const micBtn = document.getElementById("ai-mic");
   const micTime = document.getElementById("ai-mic-time");
   const ttsBtn = document.getElementById("ai-tts");
-  const quotaEl = document.getElementById("ai-quota");
   const chips = document.querySelectorAll(".ai-chip");
-  if (!log || !form || !input || !sendBtn || !quotaEl) return;
+  if (!log || !form || !input || !sendBtn) return;
 
   const history = [];
   let busy = false;
   let remaining = 10;
   let limit = 10;
-  let ttsEnabled = true;
+  let ttsEnabled = false;
 
   // Sesli kayıt durumu
   let recorder = null;
@@ -122,8 +121,6 @@ export function initAiChat() {
   }
 
   function renderQuota() {
-    quotaEl.textContent = `${remaining}/${limit} hak`;
-    quotaEl.classList.toggle("empty", remaining <= 0);
     if (remaining <= 0) {
       setControlsDisabled(true);
       input.placeholder = "Bugünlük soru hakkın doldu. Yarın tekrar gel.";
@@ -159,7 +156,7 @@ export function initAiChat() {
       if (typeof data.remaining === "number") remaining = data.remaining;
       renderQuota();
     } catch {
-      quotaEl.textContent = "çevrimdışı";
+      // ağ yoksa sessiz geç
     }
   }
 
