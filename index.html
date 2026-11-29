@@ -90,8 +90,11 @@
   .ai-form button { font:inherit; font-size:14px; padding:8px 14px; border-radius:6px; border:1px solid var(--accent); background:rgba(61,255,138,.16); color:var(--accent); cursor:pointer; white-space:nowrap; }
   .ai-form button:hover:not(:disabled) { background:rgba(61,255,138,.28); }
   .ai-form button:disabled, .ai-form input:disabled { opacity:.5; cursor:not-allowed; }
-  .ai-mic { border-color:rgba(61,255,138,.45) !important; background:rgba(4,18,10,.72) !important; }
+  .ai-mic { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 11px !important; border-color:rgba(61,255,138,.45) !important; background:rgba(4,18,10,.72) !important; }
+  .ai-mic img { width:18px; height:18px; display:block; }
+  #ai-mic-time:empty { display:none; }
   .ai-mic.rec { border-color:#ff6b6b !important; color:#ff9a9a !important; background:rgba(180,30,30,.28) !important; animation:recpulse 1s ease-in-out infinite; }
+  .ai-mic.rec img { filter:hue-rotate(-140deg) saturate(2); }
   @keyframes recpulse { 50% { box-shadow:0 0 14px rgba(255,90,90,.45); } }
 </style>
 </head>
@@ -144,7 +147,7 @@
     </div>
     <form id="ai-form" class="ai-form">
       <input id="ai-input" type="text" maxlength="600" autocomplete="off" placeholder="Soru sor veya Sinan'a ileti bırak...">
-      <button type="button" id="ai-mic" class="ai-mic" title="Mikrofonla Türkçe konuş">konuş</button>
+      <button type="button" id="ai-mic" class="ai-mic" aria-label="Mikrofonla konuş" title="Mikrofonla Türkçe konuş"><img src="./mic.png" alt="" width="18" height="18"><span id="ai-mic-time"></span></button>
       <button id="ai-send" type="submit">Gönder</button>
     </form>
   </section>

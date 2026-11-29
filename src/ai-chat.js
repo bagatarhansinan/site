@@ -6,6 +6,7 @@ export function initAiChat() {
   const input = document.getElementById("ai-input");
   const sendBtn = document.getElementById("ai-send");
   const micBtn = document.getElementById("ai-mic");
+  const micTime = document.getElementById("ai-mic-time");
   const ttsBtn = document.getElementById("ai-tts");
   const quotaEl = document.getElementById("ai-quota");
   const chips = document.querySelectorAll(".ai-chip");
@@ -232,8 +233,8 @@ export function initAiChat() {
     }
     if (micBtn) {
       micBtn.classList.remove("rec");
-      micBtn.textContent = "konuş";
     }
+    if (micTime) micTime.textContent = "";
   }
 
   async function toggleRecording() {
@@ -267,10 +268,10 @@ export function initAiChat() {
       recorder.start();
       recStart = Date.now();
       micBtn.classList.add("rec");
-      micBtn.textContent = "durdur 0:00";
+      if (micTime) micTime.textContent = "0:00";
       recTick = setInterval(() => {
         const sec = Math.floor((Date.now() - recStart) / 1000);
-        if (micBtn) micBtn.textContent = `durdur 0:${String(sec).padStart(2, "0")}`;
+        if (micTime) micTime.textContent = `0:${String(sec).padStart(2, "0")}`;
         if (sec >= MAX_REC_SEC) stopRecording();
       }, 250);
     } catch {
