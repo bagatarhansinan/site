@@ -39,8 +39,10 @@
   .card b { display:block; font-weight:700; }
   .card span { color:var(--muted); font-size:14px; }
   .thumb { position:relative; display:grid; place-items:center; }
-  .thumb .logo { position:relative; z-index:1; border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,.55); transition:opacity .15s; }
-  .card:hover .logo, .card:focus-visible .logo { opacity:.25; }
+  .thumb { height:110px; overflow:hidden; }
+  .thumb .shot { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; transition:opacity .15s, transform .3s; }
+  .card:hover .shot { transform:scale(1.04); }
+  .card:hover .shot, .card:focus-visible .shot { opacity:.3; }
   .dl { z-index:2; }
   .dl { position:absolute; inset:0; display:grid; place-items:center; color:var(--accent); font-size:15px; letter-spacing:1px; opacity:0; transition:opacity .15s; }
   .card:hover .dl, .card:focus-visible .dl { opacity:1; }
@@ -86,8 +88,8 @@
   <h2>projelerim</h2>
   <div class="grid">
     <a class="card" href="https://github.com/Obuto45/bazar/releases/latest" target="_blank" rel="noopener">
-      <div class="thumb"><img class="logo" src="./bazar.webp" alt="Bazar logosu" width="72" height="72"><span class="dl">&gt; indir_</span></div>
-      <div><b>Bazar</b><span>Oyunumuz · Windows · son sürüm</span></div>
+      <div class="thumb"><img class="shot" src="./bazar-oyun.webp" alt="Bazar oyunundan bir sahne: süslü pazar sokağı" width="800" height="300"><span class="dl">&gt; indir_</span></div>
+      <div><b>Bazar</b><span>Windows · Yakında Google Play ve App Store</span></div>
     </a>
   </div>
 </main>
