@@ -69,6 +69,9 @@
   /* sinan_ai kutusu */
   .ai-box { border-radius:6px; padding:14px; }
   .ai-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:10px; border-bottom:1px solid rgba(61,255,138,.18); font-size:12px; color:var(--muted); }
+  .ai-head-right { display:flex; align-items:center; gap:6px; }
+  .ai-tts { font:inherit; font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid rgba(61,255,138,.28); background:rgba(4,18,10,.65); color:var(--muted); cursor:pointer; }
+  .ai-tts.on { border-color:rgba(61,255,138,.55); color:var(--accent); background:rgba(61,255,138,.12); }
   .ai-quota { padding:2px 8px; border-radius:999px; border:1px solid rgba(61,255,138,.35); color:var(--accent); font-size:12px; }
   .ai-quota.empty { border-color:rgba(255,100,100,.45); color:#ff8a8a; }
   .ai-log { max-height:220px; overflow-y:auto; padding:10px 2px; display:flex; flex-direction:column; gap:8px; font-size:14px; }
@@ -84,9 +87,12 @@
   .ai-form { display:flex; gap:8px; }
   .ai-form input { flex:1; min-width:0; font:inherit; font-size:14px; padding:8px 12px; border-radius:6px; border:1px solid rgba(61,255,138,.3); background:rgba(2,10,5,.78); color:var(--text); outline:none; }
   .ai-form input:focus { border-color:var(--accent); }
-  .ai-form button { font:inherit; font-size:14px; padding:8px 16px; border-radius:6px; border:1px solid var(--accent); background:rgba(61,255,138,.16); color:var(--accent); cursor:pointer; }
+  .ai-form button { font:inherit; font-size:14px; padding:8px 14px; border-radius:6px; border:1px solid var(--accent); background:rgba(61,255,138,.16); color:var(--accent); cursor:pointer; white-space:nowrap; }
   .ai-form button:hover:not(:disabled) { background:rgba(61,255,138,.28); }
   .ai-form button:disabled, .ai-form input:disabled { opacity:.5; cursor:not-allowed; }
+  .ai-mic { border-color:rgba(61,255,138,.45) !important; background:rgba(4,18,10,.72) !important; }
+  .ai-mic.rec { border-color:#ff6b6b !important; color:#ff9a9a !important; background:rgba(180,30,30,.28) !important; animation:recpulse 1s ease-in-out infinite; }
+  @keyframes recpulse { 50% { box-shadow:0 0 14px rgba(255,90,90,.45); } }
 </style>
 </head>
 <body>
@@ -122,11 +128,14 @@
   <h2>sinan_ai</h2>
   <section class="ai-box" aria-label="Sinan yapay zeka asistanı">
     <div class="ai-head">
-      <span>soru sor veya Sinan'a ileti bırak</span>
-      <span id="ai-quota" class="ai-quota">10/10 hak</span>
+      <span>soru sor, konuş veya Sinan'a ileti bırak</span>
+      <div class="ai-head-right">
+        <button type="button" id="ai-tts" class="ai-tts on" title="Sesli yanıtı aç/kapat">ses: açık</button>
+        <span id="ai-quota" class="ai-quota">10/10 hak</span>
+      </div>
     </div>
     <div id="ai-log" class="ai-log">
-      <div class="ai-msg ai-bot"><span class="ai-prefix">ai&gt; </span><span>Selam! Sinan, Bazar veya Maskot Stüdyo hakkında sorabilir ya da Sinan'a ileti bırakabilirsin.</span></div>
+      <div class="ai-msg ai-bot"><span class="ai-prefix">ai&gt; </span><span>Selam! Sinan, Bazar veya Maskot Stüdyo hakkında yazabilir, konuşabilir ya da Sinan'a ileti bırakabilirsin.</span></div>
     </div>
     <div class="ai-chips">
       <button type="button" class="ai-chip" data-q="Bazar oyunu nedir?">Bazar nedir?</button>
@@ -135,6 +144,7 @@
     </div>
     <form id="ai-form" class="ai-form">
       <input id="ai-input" type="text" maxlength="600" autocomplete="off" placeholder="Soru sor veya Sinan'a ileti bırak...">
+      <button type="button" id="ai-mic" class="ai-mic" title="Mikrofonla Türkçe konuş">konuş</button>
       <button id="ai-send" type="submit">Gönder</button>
     </form>
   </section>

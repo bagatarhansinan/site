@@ -5,6 +5,8 @@ export function initAiChat() {
   const form = document.getElementById("ai-form");
   const input = document.getElementById("ai-input");
   const sendBtn = document.getElementById("ai-send");
+  const micBtn = document.getElementById("ai-mic");
+  const ttsBtn = document.getElementById("ai-tts");
   const quotaEl = document.getElementById("ai-quota");
   const chips = document.querySelectorAll(".ai-chip");
   if (!log || !form || !input || !sendBtn || !quotaEl) return;
@@ -13,6 +15,15 @@ export function initAiChat() {
   let busy = false;
   let remaining = 10;
   let limit = 10;
+  let ttsEnabled = true;
+
+  // Sesli kayıt durumu
+  let recorder = null;
+  let recStream = null;
+  let recChunks = [];
+  let recTick = null;
+  let recStart = 0;
+  const MAX_REC_SEC = 15;
 
   // 20 sn hareketsizlikte yerel kontrol mesajları (kota ve Neuron harcamaz)
   const IDLE_MS = 20000;
@@ -31,7 +42,7 @@ export function initAiChat() {
     clearTimeout(idleTimer);
     if (remaining <= 0 || idleStreak >= MAX_IDLE_NUDGES) return;
     idleTimer = setTimeout(() => {
-      if (busy || document.hidden || remaining <= 0) {
+      if (busy || recorder || document.hidden || remaining <= 0) {
         scheduleIdle();
         return;
       }
@@ -47,12 +58,32 @@ export function initAiChat() {
     scheduleIdle();
   }
 
+  function speakTurkish(text) {
+    if (!ttsEnabled || !("speechSynthesis" in window) || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "tr-TR";
+      u.rate = 1.04;
+      const trVoice = window.speechSynthesis.getVoices().find((v) => v.lang && v.lang.toLowerCase().startsWith("tr"));
+      if (trVoice) u.voice = trVoice;
+      window.speechSynthesis.speak(u);
+    } catch {
+      // tarayıcı ses sentezini desteklemiyorsa sessiz geç
+    }
+  }
+
+  function setControlsDisabled(disabled) {
+    input.disabled = disabled || remaining <= 0;
+    sendBtn.disabled = disabled || remaining <= 0;
+    if (micBtn) micBtn.disabled = disabled || remaining <= 0;
+  }
+
   function renderQuota() {
     quotaEl.textContent = `${remaining}/${limit} hak`;
     quotaEl.classList.toggle("empty", remaining <= 0);
     if (remaining <= 0) {
-      input.disabled = true;
-      sendBtn.disabled = true;
+      setControlsDisabled(true);
       input.placeholder = "Bugünlük soru hakkın doldu. Yarın tekrar gel.";
     }
   }
@@ -90,14 +121,13 @@ export function initAiChat() {
     }
   }
 
-  async function sendMessage(text) {
+  async function sendMessage(text, fromVoice = false) {
     const clean = text.trim();
     if (!clean || busy || remaining <= 0) return;
 
     busy = true;
     input.value = "";
-    input.disabled = true;
-    sendBtn.disabled = true;
+    setControlsDisabled(true);
     appendLine("user", clean);
     const thinking = appendLine("bot", "düşünüyor...");
 
@@ -120,25 +150,155 @@ export function initAiChat() {
         appendLine("bot", data.reply || "...", badge);
         history.push({ role: "user", content: clean });
         history.push({ role: "assistant", content: data.reply || "" });
+        if (fromVoice) speakTurkish(data.reply);
       }
     } catch {
       thinking.remove();
       appendLine("err", "API'ye ulaşılamadı, birazdan tekrar dene.");
     } finally {
       busy = false;
-      if (remaining > 0) {
-        input.disabled = false;
-        sendBtn.disabled = false;
-        input.focus();
-      }
+      setControlsDisabled(false);
+      if (remaining > 0) input.focus();
       renderQuota();
+      resetIdle();
+    }
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || "");
+        const idx = res.indexOf(",");
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function sendVoiceBlob(blob) {
+    if (!blob || blob.size < 400 || remaining <= 0) {
+      appendLine("err", "Ses kaydı çok kısa, biraz daha uzun konuş.");
+      return;
+    }
+    busy = true;
+    setControlsDisabled(true);
+    const thinking = appendLine("bot", "ses çözülüyor...");
+
+    try {
+      const audioB64 = await blobToBase64(blob);
+      const res = await fetch(`${API_BASE}/api/voice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ audio: audioB64, history: history.slice(-6) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      thinking.remove();
+
+      if (typeof data.limit === "number") limit = data.limit;
+      if (typeof data.remaining === "number") remaining = data.remaining;
+
+      if (!res.ok) {
+        appendLine("err", data.error || "Ses işlenemedi, tekrar dene.");
+      } else {
+        if (data.transcript) appendLine("user", data.transcript, "ses");
+        const badge = data.message_saved ? `ileti kaydedildi #${data.message_saved.id}` : "";
+        appendLine("bot", data.reply || "...", badge);
+        history.push({ role: "user", content: data.transcript || "" });
+        history.push({ role: "assistant", content: data.reply || "" });
+        speakTurkish(data.reply);
+      }
+    } catch {
+      thinking.remove();
+      appendLine("err", "Sesli API'ye ulaşılamadı, tekrar dene.");
+    } finally {
+      busy = false;
+      setControlsDisabled(false);
+      renderQuota();
+      resetIdle();
+    }
+  }
+
+  function stopRecording() {
+    clearInterval(recTick);
+    recTick = null;
+    if (recorder && recorder.state !== "inactive") {
+      recorder.stop();
+    }
+    if (recStream) {
+      for (const tr of recStream.getTracks()) tr.stop();
+      recStream = null;
+    }
+    if (micBtn) {
+      micBtn.classList.remove("rec");
+      micBtn.textContent = "konuş";
+    }
+  }
+
+  async function toggleRecording() {
+    if (busy || remaining <= 0) return;
+    if (recorder && recorder.state === "recording") {
+      stopRecording();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      appendLine("err", "Bu tarayıcı mikrofon kaydını desteklemiyor.");
+      return;
+    }
+    try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : MediaRecorder.isTypeSupported("audio/webm")
+          ? "audio/webm"
+          : "";
+      recorder = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
+      recChunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) recChunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(recChunks, { type: recorder?.mimeType || "audio/webm" });
+        recorder = null;
+        sendVoiceBlob(blob);
+      };
+      recorder.start();
+      recStart = Date.now();
+      micBtn.classList.add("rec");
+      micBtn.textContent = "durdur 0:00";
+      recTick = setInterval(() => {
+        const sec = Math.floor((Date.now() - recStart) / 1000);
+        if (micBtn) micBtn.textContent = `durdur 0:${String(sec).padStart(2, "0")}`;
+        if (sec >= MAX_REC_SEC) stopRecording();
+      }, 250);
+    } catch {
+      stopRecording();
+      appendLine("err", "Mikrofon izni verilmedi.");
     }
   }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    sendMessage(input.value);
+    sendMessage(input.value, false);
   });
+
+  if (micBtn) {
+    micBtn.addEventListener("click", () => {
+      resetIdle();
+      toggleRecording();
+    });
+  }
+
+  if (ttsBtn) {
+    ttsBtn.addEventListener("click", () => {
+      ttsEnabled = !ttsEnabled;
+      ttsBtn.classList.toggle("on", ttsEnabled);
+      ttsBtn.textContent = ttsEnabled ? "ses: açık" : "ses: kapalı";
+      if (!ttsEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+  }
 
   for (const chip of chips) {
     chip.addEventListener("click", () => {
@@ -147,7 +307,7 @@ export function initAiChat() {
         input.value = preset;
         input.focus();
       } else {
-        sendMessage(preset);
+        sendMessage(preset, false);
       }
     });
   }
