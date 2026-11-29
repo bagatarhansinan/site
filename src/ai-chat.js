@@ -14,6 +14,39 @@ export function initAiChat() {
   let remaining = 10;
   let limit = 10;
 
+  // 20 sn hareketsizlikte yerel kontrol mesajları (kota ve Neuron harcamaz)
+  const IDLE_MS = 20000;
+  const MAX_IDLE_NUDGES = 3;
+  const IDLE_PROMPTS = [
+    "Hâlâ orada mısın? Bazar'ı mı inceliyorsun yoksa soracak bir şeyin mi var?",
+    "Sessizlik çöktü... Merak ettiğin bir şey varsa sor ya da Sinan'a kısa bir ileti bırak.",
+    "Buradayım, beklemedeyim. Projelerden biri hakkında teknik detay ister misin?",
+    "Ekrana dalıp gittin galiba :) İstersen Sinan'a bir selam iletebilirim.",
+  ];
+  let idleTimer = null;
+  let idleStreak = 0;
+  let idleIdx = 0;
+
+  function scheduleIdle() {
+    clearTimeout(idleTimer);
+    if (remaining <= 0 || idleStreak >= MAX_IDLE_NUDGES) return;
+    idleTimer = setTimeout(() => {
+      if (busy || document.hidden || remaining <= 0) {
+        scheduleIdle();
+        return;
+      }
+      appendLine("bot", IDLE_PROMPTS[idleIdx % IDLE_PROMPTS.length]);
+      idleIdx += 1;
+      idleStreak += 1;
+      scheduleIdle();
+    }, IDLE_MS);
+  }
+
+  function resetIdle() {
+    idleStreak = 0;
+    scheduleIdle();
+  }
+
   function renderQuota() {
     quotaEl.textContent = `${remaining}/${limit} hak`;
     quotaEl.classList.toggle("empty", remaining <= 0);
@@ -119,5 +152,14 @@ export function initAiChat() {
     });
   }
 
+  for (const ev of ["pointermove", "pointerdown", "keydown", "scroll", "touchstart"]) {
+    addEventListener(ev, resetIdle, { passive: true });
+  }
+  input.addEventListener("input", resetIdle);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) scheduleIdle();
+  });
+
   refreshQuota();
+  scheduleIdle();
 }
