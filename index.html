@@ -3,39 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bagatarhan</title>
-<meta name="description" content="Kişisel portfolyo ve sosyal medya bağlantıları.">
+<title>Sinan Bagatarhan</title>
+<meta name="description" content="Sinan Bagatarhan - kişisel portfolyo ve sosyal medya bağlantıları.">
 <style>
-  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --muted:#9aa3b2; --accent:#7c9cff; }
-  @media (prefers-color-scheme: light) {
-    :root { --bg:#f6f7f9; --card:#fff; --line:#dfe3ea; --text:#14171c; --muted:#5b6472; --accent:#3b5bdb; }
-  }
+  :root { --bg:#05070d; --card:rgba(9,14,26,.76); --line:#1c3550; --text:#d8f3ff; --muted:#7f9bb0; --accent:#2de2ff; --pink:#ff4fa3; }
   * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width:720px; margin:0 auto; padding:56px 20px; }
-  header { text-align:center; }
-  .avatar { width:96px; height:96px; border-radius:50%; background:var(--accent); color:#fff; display:grid; place-items:center; font-size:32px; font-weight:600; margin:0 auto 16px; }
-  h1 { font-size:26px; margin:0; }
+  body { margin:0; font:16px/1.6 Consolas,"Courier New",monospace; background:var(--bg); color:var(--text); }
+  #bg { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:-4; image-rendering:pixelated; }
+  #grain { position:fixed; inset:-192px; z-index:-3; pointer-events:none; mix-blend-mode:screen; }
+  #scan { position:fixed; inset:0; z-index:-2; pointer-events:none; background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px); }
+  #vig { position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at 50% 42%,rgba(3,5,10,.5) 0,rgba(3,5,10,.62) 100%); }
+  @keyframes grain { to { transform:translate(192px,192px); } }
+  @media (prefers-reduced-motion: reduce) { #grain { animation:none !important; } }
+  main { max-width:720px; margin:0 auto; padding:72px 20px; position:relative; }
+  header { text-align:center; text-shadow:0 0 6px #000, 0 0 12px #000; }
+  .avatar { width:96px; height:96px; border-radius:12px; background:rgba(9,14,26,.8); color:var(--accent); border:1px solid var(--accent); display:grid; place-items:center; font-size:30px; font-weight:700; margin:0 auto 16px; box-shadow:0 0 24px rgba(45,226,255,.35), inset 0 0 14px rgba(45,226,255,.15); }
+  .prompt { color:var(--muted); font-size:13px; margin:0 0 6px; }
+  .prompt b { color:var(--pink); font-weight:400; }
+  h1 { font-size:28px; margin:0; font-weight:700; letter-spacing:.5px; text-shadow:0 0 14px rgba(45,226,255,.4); }
+  h1::after { content:"_"; color:var(--accent); animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { h1::after { animation:none; } }
   header p { color:var(--muted); margin:8px 0 0; }
   .links { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:24px 0 0; padding:0; list-style:none; }
-  .links a { display:inline-block; padding:8px 16px; border:1px solid var(--line); border-radius:999px; color:var(--text); text-decoration:none; font-size:14px; }
+  .links a { display:inline-block; padding:8px 18px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--text); text-decoration:none; font-size:14px; backdrop-filter:blur(3px); }
   .links a:hover { border-color:var(--accent); color:var(--accent); }
-  h2 { font-size:14px; font-weight:500; color:var(--muted); margin:48px 0 12px; }
+  h2 { font-size:14px; font-weight:400; color:var(--accent); margin:48px 0 12px; }
+  h2::before { content:"// "; color:var(--pink); }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
-  .card { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; color:inherit; text-decoration:none; }
+  .card { display:block; background:var(--card); backdrop-filter:blur(3px); border:1px solid var(--line); border-radius:6px; overflow:hidden; color:inherit; text-decoration:none; }
   .card:hover { border-color:var(--accent); }
-  .thumb { height:90px; background:linear-gradient(135deg,var(--accent),transparent); opacity:.35; }
+  .thumb { height:90px; background:linear-gradient(135deg,var(--accent),transparent); opacity:.22; }
   .card div:last-child { padding:12px 14px; }
-  .card b { display:block; font-weight:500; }
+  .card b { display:block; font-weight:700; }
   .card span { color:var(--muted); font-size:14px; }
   footer { text-align:center; color:var(--muted); font-size:13px; margin-top:56px; }
 </style>
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<div id="scan" aria-hidden="true"></div>
+<div id="vig" aria-hidden="true"></div>
 <main>
   <header>
-    <div class="avatar">B</div>
-    <h1>bagatarhan</h1>
+    <div class="avatar">&lt;/&gt;</div>
+    <h1>Sinan Bagatarhan</h1>
     <p>Kısa tanıtım yazısı buraya gelecek.</p>
     <ul class="links">
       <li><a href="https://github.com/bagatarhansinan">GitHub</a></li>
@@ -43,7 +56,7 @@
     </ul>
   </header>
 
-  <h2>Projelerim</h2>
+  <h2>projelerim</h2>
   <div class="grid">
     <a class="card" href="#"><div class="thumb"></div><div><b>Proje bir</b><span>Kısa açıklama</span></div></a>
     <a class="card" href="#"><div class="thumb"></div><div><b>Proje iki</b><span>Kısa açıklama</span></div></a>
@@ -52,5 +65,6 @@
 
   <footer>bagatarhan.com.tr</footer>
 </main>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
