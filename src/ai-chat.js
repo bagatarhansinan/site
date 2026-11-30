@@ -1,3 +1,5 @@
+import { getSessionId } from "./analytics.js";
+
 const API_BASE = "https://api.bagatarhan.com.tr";
 
 export function initAiChat() {
@@ -174,7 +176,7 @@ export function initAiChat() {
       const res = await fetch(`${API_BASE}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: clean, history: history.slice(-6) }),
+        body: JSON.stringify({ message: clean, history: history.slice(-6), session_id: getSessionId() }),
       });
       const data = await res.json().catch(() => ({}));
       thinking.remove();
@@ -230,7 +232,7 @@ export function initAiChat() {
       const res = await fetch(`${API_BASE}/api/voice`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ audio: audioB64, history: history.slice(-6) }),
+        body: JSON.stringify({ audio: audioB64, history: history.slice(-6), session_id: getSessionId() }),
       });
       const data = await res.json().catch(() => ({}));
       thinking.remove();
