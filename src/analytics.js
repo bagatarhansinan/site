@@ -16,6 +16,40 @@ export function getSessionId() {
   return cachedSessionId;
 }
 
+function getVisitCount() {
+  try {
+    const counted = sessionStorage.getItem("bag_vc_done");
+    let count = Number.parseInt(localStorage.getItem("bag_vc") || "0", 10) || 0;
+    if (!counted) {
+      count += 1;
+      localStorage.setItem("bag_vc", String(count));
+      sessionStorage.setItem("bag_vc_done", "1");
+    }
+    return count;
+  } catch {
+    return 1;
+  }
+}
+
+function detectClientOS() {
+  const ua = navigator.userAgent || "";
+  if (/Windows NT 10/i.test(ua)) return "Windows";
+  if (/Windows/i.test(ua)) return "Windows";
+  if (/Android/i.test(ua)) return "Android";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+  if (/Mac OS X|Macintosh/i.test(ua)) return "macOS";
+  if (/Linux/i.test(ua)) return "Linux";
+  return "";
+}
+
+function getScreenInfo() {
+  try {
+    return `${window.screen.width}x${window.screen.height}`;
+  } catch {
+    return "";
+  }
+}
+
 function sendVisit(payload, useBeacon = false) {
   const url = `${API_BASE}/api/visit`;
   const data = JSON.stringify(payload);
@@ -40,9 +74,22 @@ export function initAnalytics() {
     session_id: sid,
     path: location.pathname + location.search,
     referrer: document.referrer || "",
+    os: detectClientOS(),
+    screen: getScreenInfo(),
+    visit_count: getVisitCount(),
   };
 
   sendVisit({ ...base, event: "enter", duration_sec: 0 }, false);
+
+  // Proje kartları ve sosyal medya link tıklamaları
+  document.addEventListener("click", (e) => {
+    const a = e.target?.closest?.("a[href]");
+    if (!a) return;
+    const bold = a.querySelector("b")?.textContent?.trim();
+    const label = (bold || a.textContent || a.getAttribute("href") || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!label) return;
+    sendVisit({ ...base, event: "click", target: label, duration_sec: Math.round((Date.now() - startedAt) / 1000) }, true);
+  });
 
   function sendLeave() {
     if (leftSent) return;
