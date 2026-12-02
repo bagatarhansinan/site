@@ -93,8 +93,8 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    margin: 20px 0 0;
+    gap: 18px;
+    margin: 18px 0 0;
     padding: 0;
     list-style: none;
   }
@@ -102,37 +102,29 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
-    padding: 8px 16px;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    background: rgba(3, 14, 8, 0.88);
-    color: var(--text);
-    text-decoration: none;
-    font: 500 14px/1 var(--mono);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .6);
-    transition: border-color .18s ease, color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
-  }
-  .links a:hover { border-color: var(--accent); color: var(--accent); background: rgba(10, 38, 22, 0.94); transform: translateY(-1px); }
-  .links a.link-ig {
-    padding: 8px 14px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
     color: var(--accent);
-    background: rgba(2, 11, 6, 0.94);
-    border-color: rgba(61, 255, 138, 0.58);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, .82), 0 0 14px rgba(61, 255, 138, .24);
+    text-decoration: none;
+    transition: color .18s ease, transform .18s ease;
   }
-  .links a.link-ig svg {
-    width: 20px;
-    height: 20px;
+  .links a svg {
+    width: 28px;
+    height: 28px;
     display: block;
-    filter: drop-shadow(0 0 4px rgba(61, 255, 138, .48));
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 1)) drop-shadow(0 2px 8px rgba(0, 0, 0, .95)) drop-shadow(0 0 8px rgba(61, 255, 138, .42));
+    transition: filter .18s ease;
   }
-  .links a.link-ig:hover {
-    background: rgba(8, 34, 18, 0.96);
-    border-color: var(--accent);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, .86), 0 0 18px rgba(61, 255, 138, .4);
+  .links a:hover {
+    color: #9effc7;
+    transform: translateY(-2px) scale(1.1);
+  }
+  .links a:hover svg {
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 1)) drop-shadow(0 3px 10px rgba(0, 0, 0, .95)) drop-shadow(0 0 12px rgba(61, 255, 138, .72));
   }
 
   /* Sekme çubuğu (bagatarhan_ai / projelerim) */
@@ -317,8 +309,8 @@
     header { padding: 22px 16px 20px; }
     .avatar { width: 68px; height: 68px; font-size: 22px; margin-bottom: 10px; }
     h1 { font-size: 22px; }
-    .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-    .links a { width: 100%; padding: 10px 12px; }
+    .links { gap: 16px; margin-top: 14px; }
+    .links a svg { width: 26px; height: 26px; }
     .tabs { margin: 16px 0 12px; }
     .grid { grid-template-columns: 1fr; gap: 12px; }
     .thumb { height: 150px; }
@@ -342,10 +334,10 @@
     <div class="avatar">&lt;/&gt;</div>
     <h1>Sinan Bagatarhan</h1>
     <ul class="links">
-      <li><a href="https://github.com/bagatarhansinan" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="https://www.instagram.com/sinan.xxl/" class="link-ig" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg></a></li>
-      <li><a href="https://open.spotify.com/user/ljs1uyoay8zsto7n5o2wft3t2" target="_blank" rel="noopener">Spotify</a></li>
-      <li><a href="mailto:sinan@bagatarhan.com.tr">E-posta</a></li>
+      <li><a href="https://github.com/bagatarhansinan" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.59 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-1.04-.01-1.88-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.72 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.59 17.52 2 12 2Z"></path></svg></a></li>
+      <li><a href="https://www.instagram.com/sinan.xxl/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg></a></li>
+      <li><a href="https://open.spotify.com/user/ljs1uyoay8zsto7n5o2wft3t2" target="_blank" rel="noopener" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M7.6 10.1c2.8-.8 6.4-.5 8.9 1"></path><path d="M8.4 13.1c2.2-.6 5-.4 7 .8"></path><path d="M9.3 15.9c1.6-.4 3.6-.2 5 .6"></path></svg></a></li>
+      <li><a href="mailto:sinan@bagatarhan.com.tr" aria-label="E-posta" title="E-posta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"></rect><path d="m3.5 6 8.5 6.5L20.5 6"></path></svg></a></li>
     </ul>
   </header>
 
