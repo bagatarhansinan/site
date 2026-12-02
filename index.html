@@ -108,7 +108,7 @@
     border: none;
     border-radius: 10px;
     background: transparent;
-    color: #32cf75;
+    color: #3dff8a;
     text-decoration: none;
     transition: color .18s ease, transform .18s ease;
   }
@@ -116,15 +116,15 @@
     width: 34px;
     height: 34px;
     display: block;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .95)) drop-shadow(0 3px 8px rgba(0, 0, 0, .82)) drop-shadow(0 0 4px rgba(50, 207, 117, .14));
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .95)) drop-shadow(0 0 9px rgba(61, 255, 138, .55)) drop-shadow(0 0 18px rgba(61, 255, 138, .26));
     transition: filter .2s ease;
   }
   .links a:hover {
-    color: #5ce697;
-    transform: translateY(-2px) scale(1.08);
+    color: #8dffbc;
+    transform: translateY(-2px) scale(1.1);
   }
   .links a:hover svg {
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .95)) drop-shadow(0 4px 10px rgba(0, 0, 0, .9)) drop-shadow(0 0 7px rgba(50, 207, 117, .28));
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .95)) drop-shadow(0 0 12px rgba(61, 255, 138, .78)) drop-shadow(0 0 24px rgba(61, 255, 138, .38));
   }
 
   /* Sekme çubuğu (bagatarhan_ai / projelerim) */
@@ -214,16 +214,30 @@
   }
   .ai-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .ai-tts {
-    font: 500 12px/1 var(--mono);
-    min-height: 32px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: rgba(4, 18, 10, .85);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 8px;
+    border: 1px solid rgba(61, 255, 138, .28);
+    background: rgba(4, 18, 10, .78);
     color: var(--muted);
     cursor: pointer;
+    transition: border-color .18s ease, color .18s ease, background .18s ease, box-shadow .18s ease;
   }
-  .ai-tts.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .ai-tts svg { width: 19px; height: 19px; display: block; }
+  .ai-tts:hover { border-color: var(--accent); color: var(--accent); }
+  .ai-tts.on {
+    border-color: rgba(61, 255, 138, .7);
+    color: var(--accent);
+    background: rgba(61, 255, 138, .14);
+    box-shadow: 0 0 12px rgba(61, 255, 138, .26);
+  }
+  .ai-tts.on svg { filter: drop-shadow(0 0 6px rgba(61, 255, 138, .62)); }
+  .ai-tts.on .tts-ico-off { display: none; }
+  .ai-tts:not(.on) .tts-ico-on { display: none; }
 
   .ai-log {
     max-height: 280px;
@@ -254,19 +268,6 @@
     color: var(--accent);
     font: 600 12px/1.2 var(--mono);
   }
-
-  .ai-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 12px; }
-  .ai-chip {
-    font: 500 13px/1 var(--mono);
-    min-height: 36px;
-    padding: 7px 11px;
-    border-radius: 7px;
-    border: 1px solid var(--line);
-    background: rgba(4, 20, 11, .85);
-    color: var(--muted);
-    cursor: pointer;
-  }
-  .ai-chip:hover { border-color: var(--accent); color: var(--text); }
 
   .ai-form { display: flex; gap: 8px; align-items: stretch; }
   .ai-form input {
@@ -334,10 +335,10 @@
     <div class="avatar">&lt;/&gt;</div>
     <h1>Sinan Bagatarhan</h1>
     <ul class="links">
-      <li><a href="https://github.com/bagatarhansinan" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="14" r="11.2" fill="currentColor" fill-opacity="0.10" stroke-opacity="0.45" stroke-dasharray="2.4 2.4"></circle><path d="M10.8 23.6v-3.1c-3.4.7-4.1-1.5-4.1-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.4-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.3 11.3 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.2" fill="currentColor" fill-opacity="0.16"></path></svg></a></li>
-      <li><a href="https://www.instagram.com/sinan.xxl/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="3.2" width="21.6" height="21.6" rx="6.4" fill="currentColor" fill-opacity="0.10"></rect><path d="M7.8 5.6h12.4M7.8 22.4h12.4" stroke-width="0.9" stroke-opacity="0.35"></path><circle cx="14" cy="14" r="5" fill="currentColor" fill-opacity="0.14"></circle><circle cx="14" cy="14" r="2.4" stroke-width="1.15" stroke-opacity="0.55"></circle><path d="M12.3 12.2a2.4 2.4 0 0 1 2.2-.6" stroke-width="1.2" stroke-opacity="0.85"></path><circle cx="20.1" cy="7.9" r="1.35" fill="currentColor" stroke="none"></circle></svg></a></li>
-      <li><a href="https://open.spotify.com/user/ljs1uyoay8zsto7n5o2wft3t2" target="_blank" rel="noopener" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="currentColor" fill-opacity="0.11"></circle><circle cx="14" cy="14" r="8.4" stroke-width="0.9" stroke-opacity="0.3" stroke-dasharray="3 2.5"></circle><path d="M8.5 11.5c3.4-1 7.8-.6 10.9 1.2" stroke-width="2.1"></path><path d="M9.6 15c2.6-.7 6-.4 8.5 1" stroke-width="1.9"></path><path d="M10.7 18.3c1.9-.5 4.3-.3 6.1.7" stroke-width="1.7"></path></svg></a></li>
-      <li><a href="mailto:sinan@bagatarhan.com.tr" aria-label="E-posta" title="sinan@bagatarhan.com.tr"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="5.2" width="22.4" height="17.6" rx="3.4" fill="currentColor" fill-opacity="0.11"></rect><path d="M4.2 7 14 14.8 23.8 7"></path><path d="M4.4 21.2 10.6 15.6M23.6 21.2 17.4 15.6" stroke-width="1.25" stroke-opacity="0.5"></path><path d="M14 12.6 15.4 14.4 14 16.2 12.6 14.4Z" fill="currentColor" stroke="none"></path></svg></a></li>
+      <li><a href="https://github.com/bagatarhansinan" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg></a></li>
+      <li><a href="https://www.instagram.com/sinan.xxl/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"></circle></svg></a></li>
+      <li><a href="https://open.spotify.com/user/ljs1uyoay8zsto7n5o2wft3t2" target="_blank" rel="noopener" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M7.5 10c3-.9 6.7-.5 9.2 1"></path><path d="M8.5 13.2c2.3-.7 5.2-.4 7.2.8"></path><path d="M9.5 16.2c1.6-.4 3.7-.2 5.2.6"></path></svg></a></li>
+      <li><a href="mailto:sinan@bagatarhan.com.tr" aria-label="E-posta" title="sinan@bagatarhan.com.tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"></rect><path d="m3.5 6 8.5 6.5L20.5 6"></path></svg></a></li>
     </ul>
   </header>
 
@@ -351,16 +352,14 @@
       <div class="ai-head">
         <span>soru sor, konuş veya Sinan'a ileti bırak</span>
         <div class="ai-head-right">
-          <button type="button" id="ai-tts" class="ai-tts" title="Sesli yanıtı aç/kapat">ses: kapalı</button>
+          <button type="button" id="ai-tts" class="ai-tts" aria-label="Sesli yanıtı aç/kapat" aria-pressed="false" title="Sesli yanıt kapalı">
+            <svg class="tts-ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="m22 9-6 6M16 9l6 6"></path></svg>
+            <svg class="tts-ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 5a10 10 0 0 1 0 14"></path></svg>
+          </button>
         </div>
       </div>
       <div id="ai-log" class="ai-log">
         <div class="ai-msg ai-bot"><span class="ai-prefix">ai&gt;</span>Selam! Sinan, Bazar, Maskot Stüdyo veya Kaporta Önizleme hakkında sorabilir, konuşabilir ya da Sinan'a ileti bırakabilirsin.</div>
-      </div>
-      <div class="ai-chips">
-        <button type="button" class="ai-chip" data-q="Bazar oyunu nedir?">Bazar nedir?</button>
-        <button type="button" class="ai-chip" data-q="Maskot Stüdyo nedir?">Maskot Stüdyo</button>
-        <button type="button" class="ai-chip" data-fill="1" data-q="Sinan'a şunu ilet: ">Sinan'a ileti bırak</button>
       </div>
       <form id="ai-form" class="ai-form">
         <input id="ai-input" type="text" maxlength="600" autocomplete="off" placeholder="Soru sor veya Sinan'a ileti bırak...">

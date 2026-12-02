@@ -336,7 +336,8 @@ export function initAiChat() {
     ttsBtn.addEventListener("click", () => {
       ttsEnabled = !ttsEnabled;
       ttsBtn.classList.toggle("on", ttsEnabled);
-      ttsBtn.textContent = ttsEnabled ? "ses: açık" : "ses: kapalı";
+      ttsBtn.setAttribute("aria-pressed", String(ttsEnabled));
+      ttsBtn.title = ttsEnabled ? "Sesli yanıt açık" : "Sesli yanıt kapalı";
       if (!ttsEnabled) stopAudio();
     });
   }
