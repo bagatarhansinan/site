@@ -86,7 +86,7 @@ export function initAnalytics() {
     const a = e.target?.closest?.("a[href]");
     if (!a) return;
     const bold = a.querySelector("b")?.textContent?.trim();
-    const label = (bold || a.textContent || a.getAttribute("href") || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    const label = (bold || a.textContent || a.getAttribute("aria-label") || a.getAttribute("href") || "").replace(/\s+/g, " ").trim().slice(0, 80);
     if (!label) return;
     sendVisit({ ...base, event: "click", target: label, duration_sec: Math.round((Date.now() - startedAt) / 1000) }, true);
   });

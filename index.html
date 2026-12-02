@@ -57,31 +57,33 @@
     background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(160, 255, 195, .12), transparent 50%);
   }
 
-  /* Üst profil kartı */
+  /* Üst profil (şeffaf) */
   header {
     text-align: center;
-    padding: 28px 22px 24px;
-    border-radius: 14px;
+    padding: 24px 16px 20px;
+    background: transparent;
   }
   .avatar {
     width: 82px;
     height: 82px;
     border-radius: 14px;
-    background: var(--surface-strong);
+    background: rgba(3, 14, 8, 0.88);
     color: var(--accent);
     border: 1px solid var(--line-strong);
     display: grid;
     place-items: center;
     font: 700 26px/1 var(--mono);
     margin: 0 auto 14px;
-    box-shadow: 0 0 22px rgba(61, 255, 138, .22), inset 0 0 12px rgba(61, 255, 138, .10);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, .72), 0 0 22px rgba(61, 255, 138, .22), inset 0 0 12px rgba(61, 255, 138, .10);
   }
   h1 {
     font: 700 26px/1.25 var(--mono);
     margin: 0;
     letter-spacing: .3px;
     color: var(--text);
-    text-shadow: 0 2px 12px rgba(0, 0, 0, .85);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .95), 0 0 28px rgba(0, 0, 0, .92);
   }
   h1::after { content: "_"; color: var(--accent); animation: blink 1s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
@@ -102,15 +104,36 @@
     justify-content: center;
     min-height: 40px;
     padding: 8px 16px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--line-strong);
     border-radius: 8px;
-    background: rgba(5, 22, 12, 0.82);
+    background: rgba(3, 14, 8, 0.88);
     color: var(--text);
     text-decoration: none;
     font: 500 14px/1 var(--mono);
-    transition: border-color .18s ease, color .18s ease, background .18s ease, transform .18s ease;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .6);
+    transition: border-color .18s ease, color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
   }
-  .links a:hover { border-color: var(--accent); color: var(--accent); background: rgba(12, 42, 24, 0.9); transform: translateY(-1px); }
+  .links a:hover { border-color: var(--accent); color: var(--accent); background: rgba(10, 38, 22, 0.94); transform: translateY(-1px); }
+  .links a.link-ig {
+    padding: 8px 14px;
+    color: var(--accent);
+    background: rgba(2, 11, 6, 0.94);
+    border-color: rgba(61, 255, 138, 0.58);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .82), 0 0 14px rgba(61, 255, 138, .24);
+  }
+  .links a.link-ig svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+    filter: drop-shadow(0 0 4px rgba(61, 255, 138, .48));
+  }
+  .links a.link-ig:hover {
+    background: rgba(8, 34, 18, 0.96);
+    border-color: var(--accent);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, .86), 0 0 18px rgba(61, 255, 138, .4);
+  }
 
   /* Sekme çubuğu (bagatarhan_ai / projelerim) */
   .tabs {
@@ -315,12 +338,12 @@
 <div id="scan" aria-hidden="true"></div>
 <div id="vig" aria-hidden="true"></div>
 <main>
-  <header class="glass">
+  <header>
     <div class="avatar">&lt;/&gt;</div>
     <h1>Sinan Bagatarhan</h1>
     <ul class="links">
       <li><a href="https://github.com/bagatarhansinan" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="https://www.instagram.com/sinan.xxl/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://www.instagram.com/sinan.xxl/" class="link-ig" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"></circle></svg></a></li>
       <li><a href="https://open.spotify.com/user/ljs1uyoay8zsto7n5o2wft3t2" target="_blank" rel="noopener">Spotify</a></li>
       <li><a href="mailto:sinan@bagatarhan.com.tr">E-posta</a></li>
     </ul>
