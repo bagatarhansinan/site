@@ -12,7 +12,7 @@ if (pick === "eyes") { bg.style.imageRendering = "auto"; startEyes(bg, { reduced
 else startNight(bg, { reduced });
 startGrain(document.getElementById("grain"), { reduced });
 
-// Sekme geçişi: sinan_ai / projelerim
+// Sekme geçişi: bagatarhan_ai / projelerim
 const tabAi = document.getElementById("tab-ai");
 const tabProj = document.getElementById("tab-projects");
 const panelAi = document.getElementById("panel-ai");
