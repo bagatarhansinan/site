@@ -10,7 +10,7 @@ function bindGlassGlare(el) {
 
 function createProjectCard(p) {
   const a = document.createElement("a");
-  a.className = "card";
+  a.className = "card glass";
   a.href = p.url || "#";
   if (/^https?:\/\//i.test(a.href)) {
     a.target = "_blank";
@@ -58,6 +58,8 @@ export async function initProjects() {
       frag.append(createProjectCard(p));
     }
     grid.replaceChildren(frag);
+    const cnt = document.getElementById("proj-count");
+    if (cnt) cnt.textContent = String(data.projects.length);
   } catch {
     // API erişilemezse statik HTML kartları kalır
   }
