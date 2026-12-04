@@ -1,5 +1,4 @@
 import { startEyes } from "./eyes.js";
-import { startGrain } from "./night.js";
 import { initAiChat } from "./ai-chat.js";
 import { initProjects } from "./projects.js";
 import { initAnalytics } from "./analytics.js";
@@ -7,8 +6,32 @@ import { initAnalytics } from "./analytics.js";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const bg = document.getElementById("bg");
 bg.style.imageRendering = "auto";
-startEyes(bg, { reduced });
-startGrain(document.getElementById("grain"), { reduced });
+const head = document.querySelector("header");
+const scene = startEyes(bg, { reduced, avoid: () => (head ? [head.getBoundingClientRect()] : []) });
+
+// arka plan durdur/oynat
+const pauseBtn = document.getElementById("bg-pause");
+if (reduced) pauseBtn?.remove();
+pauseBtn?.addEventListener("click", () => {
+  const on = pauseBtn.getAttribute("aria-pressed") !== "true";
+  pauseBtn.setAttribute("aria-pressed", String(on));
+  pauseBtn.setAttribute("aria-label", on ? "Arka plan animasyonunu oynat" : "Arka plan animasyonunu durdur");
+  scene.setPaused(on);
+});
+
+// isim açılışta bir kez kod karakterlerinden çözülerek belirir (eş aralıklı yazı: kayma yok)
+const h1 = document.querySelector("h1");
+if (h1 && !reduced) {
+  const name = h1.textContent, pool = "01{}<>/=+*#";
+  h1.setAttribute("aria-label", name);
+  const t0 = performance.now(), dur = 900;
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / dur), k = Math.floor(p * name.length);
+    h1.textContent = name.slice(0, k) + [...name.slice(k)].map((ch) => (ch === " " ? " " : pool[(Math.random() * pool.length) | 0])).join("");
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 // Sekme geçişi: bagatarhan_ai / projelerim
 const tabAi = document.getElementById("tab-ai");

@@ -1,7 +1,8 @@
 // Özgün ASCII göz sahnesi: karakter ızgarasında beliren, kırpışan, fareyi izleyen gözler.
-const CW = 7, CH = 12; // hücre boyutu (CSS pikseli)
-const RAMP = " .,:-=+*o#%@";
+const CW = 4, CH = 7; // hücre boyutu (CSS pikseli): küçük hücre = daha ayrıntılı göz
+const RAMP = " .'`,:;-~=+*ox#%&@"; // ince geçişli parlaklık basamakları
 const LASH = "/|\\";
+const CODE = "01{}<>/;=()[]*#+-_"; // arka plandaki sönük kod dokusu
 const LEVELS = 7;
 const COLS_HEX = ["#06341a", "#0a5a2e", "#0f8a45", "#1fd16a", "#3dff8a", "#8dffb6", "#e2ffec"];
 
@@ -15,17 +16,18 @@ const SHAPES = [
   { name: "derin", top: 0.6, bot: 0.65, low: 1.0, hood: 0.12, slant: 0.04, iris: 0.8 },
 ];
 
-export function startEyes(canvas, { reduced = false } = {}) {
+export function startEyes(canvas, { reduced = false, avoid = () => [] } = {}) {
   const ctx = canvas.getContext("2d");
   const glowC = document.createElement("canvas"), gctx = glowC.getContext("2d");
   let W, H, cols, rows, dpr, atlas, lashAtlas, eyes = [], mouse = null, raf, last = 0, nextSpawn = 0, glitch = 0;
   let finale = null, nextFinale = 0;
+  let codeAtlas, field, paused = false;
 
   function makeAtlas(chars, levels, colors) {
     const a = document.createElement("canvas");
     a.width = chars.length * CW * dpr; a.height = levels * CH * dpr;
     const x = a.getContext("2d");
-    x.scale(dpr, dpr); x.font = `${CH - 2}px Consolas, "Courier New", monospace`; x.textAlign = "center"; x.textBaseline = "middle";
+    x.scale(dpr, dpr); x.font = `${CH}px Consolas, "Courier New", monospace`; x.textAlign = "center"; x.textBaseline = "middle";
     for (let l = 0; l < levels; l++) { x.fillStyle = colors[l]; for (let i = 0; i < chars.length; i++) x.fillText(chars[i], i * CW + CW / 2, l * CH + CH / 2 + 1); }
     return a;
   }
@@ -39,14 +41,29 @@ export function startEyes(canvas, { reduced = false } = {}) {
     cols = Math.ceil(W / CW); rows = Math.ceil(H / CH);
     atlas = makeAtlas(RAMP, LEVELS, COLS_HEX);
     lashAtlas = makeAtlas(LASH, 3, COLS_HEX.slice(1, 4));
+    codeAtlas = makeAtlas(CODE, LEVELS, COLS_HEX);
+    // sabit, çok sönük kod dokusu: bir kez çizilir, her karede tek drawImage
+    field = document.createElement("canvas");
+    field.width = canvas.width; field.height = canvas.height;
+    const f = field.getContext("2d");
+    f.globalAlpha = 0.7;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const h = hash(c, r);
+      if (h < 0.22) f.drawImage(codeAtlas, codeIdx(c, r, 0) * CW * dpr, 0, CW * dpr, CH * dpr, c * CW * dpr, r * CH * dpr, CW * dpr, CH * dpr);
+    }
     return true;
   }
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const hash = (c, r) => { const s = Math.sin(c * 127.1 + r * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const codeIdx = (c, r, k) => Math.floor(hash(c + k * 7.3, r * 1.7 + 3.1) * CODE.length);
+
+
 
   function fits(x, y, a, b, pad = 30) {
     if (x - a < 6 || x + a > W - 6 || y - b * 1.5 < 6 || y + b * 1.5 > H - 6) return false;
+    // isim ve simgelerin arkasında göz açılmaz (okunurluk)
+    if (avoid().some((q) => x + a > q.left - 10 && x - a < q.right + 10 && y + b * 1.5 > q.top - 10 && y - b * 1.5 < q.bottom + 10)) return false;
     return eyes.every((e) => ((x - e.x) / (a + e.a + pad)) ** 2 + ((y - e.y) / (b + e.b + pad + 10)) ** 2 > 1);
   }
   function makeEye(t, x, y, a, b, life) {
@@ -114,6 +131,8 @@ export function startEyes(canvas, { reduced = false } = {}) {
         continue;
       }
       if (v < top + n) {
+        const crease = top - 0.5 * Math.pow(k, 0.7) * o; // göz kapağı kıvrımı
+        if (Math.abs(u) < 0.85 && Math.abs(v - crease) < 0.035 && hash(c, r * 3) < 0.75) { cell(c, r, "~", 1 + 0.8 * k); continue; }
         if (v > top - 0.34 && Math.abs(u) < 0.92 && hash(c * 3, r) < 0.4 * (1 - (top - v) / 0.34)) lash(c, r, u < -0.25 ? 0 : u > 0.25 ? 2 : 1, 2);
         else if (sh.hood && v > top - 0.12 && v < top && Math.abs(u) < 0.8) cell(c, r, "-", 1); // ağır kapak kıvrımı
         continue;
@@ -131,15 +150,22 @@ export function startEyes(canvas, { reduced = false } = {}) {
         if (Math.hypot(px - (ix + ri * 0.22), py - (iy - ri * 0.2)) < ri * 0.07) { cell(c, r, "o", 5); continue; }
         if (d < pr) continue; // gözbebeği: karanlık
         const ang = Math.atan2(py - iy, px - ix);
-        const streak = 0.5 + 0.5 * Math.sin(ang * 14 + hash(c, r) * 2); // ışınsal desen
-        const limbal = q > 0.88 ? 0.35 : 1; // koyu dış halka
-        const lum = (0.35 + 0.5 * streak) * (0.6 + 0.4 * Math.min(1, (q - pr / ri) / 0.25)) * limbal * (0.45 + 0.55 * lidShade);
-        cell(c, r, streak > 0.75 ? "#" : streak > 0.45 ? "*" : "+", 1 + lum * 4.5);
+        const qi = (q - pr / ri) / (1 - pr / ri); // 0: gözbebeği kenarı, 1: iris dışı
+        const fib = 0.5 + 0.5 * Math.sin(ang * 34 + Math.sin(ang * 7 + e.pupil) * 1.5 + hash(c, r) * 1.2); // ince lifler
+        const fib2 = 0.5 + 0.5 * Math.sin(ang * 13 - qi * 5 + e.pupil); // kıvrılan kalın lifler
+        const collar = Math.exp(-(((qi - 0.32) / 0.08) ** 2)); // kolaret halkası
+        const crypt = qi > 0.4 && qi < 0.8 && hash(c * 7, r * 3) < 0.07 ? 0.35 : 1; // koyu kriptalar
+        const rim = qi < 0.07 ? 0.45 : 1; // gözbebeği kenarı
+        const limbal = qi > 0.86 ? 0.25 + (1 - qi) * 2.5 : 1; // koyu dış halka
+        const lum = Math.min(1, (0.22 + 0.45 * fib + 0.2 * fib2 + 0.35 * collar) * crypt * rim * limbal * (0.45 + 0.55 * lidShade));
+        cell(c, r, lumChar(lum), 1 + lum * 5);
       } else {
         const edge = Math.min(v - top, bot - v) / Math.max(0.01, bot - top);
         let lum = Math.min(1, edge * 3) * (0.5 + 0.5 * Math.pow(k, 0.5)) * (0.5 + 0.5 * lidShade) + Math.sin(c * 1.3 + r * 2.1 + t * 2.4) * 0.05;
-        if (Math.abs(u) > 0.7 && hash(c, r) < 0.08) lum *= 0.4; // köşelerde damar gibi koyu noktalar
-        cell(c, r, lumChar(lum), 1 + lum * 5);
+        if (Math.abs(u) > 0.45 && Math.abs(Math.sin(u * 9 + v * 4 + e.pupil)) < 0.05) lum *= 0.5; // ince damarlar
+        if (u * Math.sign(e.x - W / 2 || 1) > 0.86) lum *= 0.55; // iç köşe
+        if (bot - v < 0.05) lum = Math.min(1, lum + 0.25); // alt kapakta ıslak parıltı
+        cell(c, r, lumChar(lum * 0.85), 0.8 + lum * 3.6); // göz akı irise göre sönük kalır: iris öne çıkar
       }
     }
   }
@@ -158,6 +184,7 @@ export function startEyes(canvas, { reduced = false } = {}) {
 
   function draw(t) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(field, 0, 0);
     runFinale(t);
     if (!finale && t > nextSpawn && eyes.length < Math.max(3, Math.round((W * H) / 150000))) { spawn(t); nextSpawn = t + rand(1.2, 2.8); }
     eyes = eyes.filter((e) => t - e.t0 < e.life);
@@ -178,6 +205,7 @@ export function startEyes(canvas, { reduced = false } = {}) {
   }
 
   function frame(ts) {
+    if (paused) return;
     const t = ts / 1000;
     if (t - last > 1 / 31) { draw(t); last = t; }
     raf = requestAnimationFrame(frame);
@@ -203,11 +231,19 @@ export function startEyes(canvas, { reduced = false } = {}) {
   });
   if (!reduced) {
     addEventListener("pointermove", (e) => { mouse = [e.clientX, e.clientY]; });
-    document.addEventListener("pointerleave", () => { mouse = null; });
+    document.documentElement.addEventListener("mouseleave", () => { mouse = null; });
+    addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") mouse = null; }); // dokunmatikte fener parmak kalkınca söner
     addEventListener("pointerdown", (e) => {
       const t = performance.now() / 1000;
       for (const ey of eyes) ey.blinkAt = t + rand(0, 0.15);
       spawn(t, [e.clientX, e.clientY]);
     });
   }
+  // 5 sn'den uzun süren hareket için durdurma düğmesi (WCAG 2.2.2)
+  return {
+    setPaused(p) {
+      paused = p;
+      if (!p && !reduced) { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    },
+  };
 }
